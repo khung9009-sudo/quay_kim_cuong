@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay Kim Cương Free Fire - Giả Lập</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .font-ff {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        /* Free Fire Gold / Fire Gradients */
+        .ff-gold-gradient {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+        }
+        .ff-diamond-gradient {
+            background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+        }
+        .card-glass {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Circular Wheel Animation */
+        #ff-wheel {
+            transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.2, 1);
+        }
+        @keyframes rimGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.45), inset 0 0 15px rgba(6, 182, 212, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(6, 182, 212, 0.7), inset 0 0 25px rgba(245, 158, 11, 0.5); }
+        }
+        .wheel-rim {
+            animation: rimGlow 2.5s infinite ease-in-out;
+        }
+        /* Floating text */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
+        }
+        .floating-text {
+            position: fixed;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 50;
+            font-weight: 800;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/40 via-[#090d16] to-black">
+    <!-- Game Profile Login Overlay (In-Game Account & Password) -->
+    <div id="login-overlay" class="fixed inset-0 bg-[#070b14]/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-500/40 rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
+            <h2 class="font-ff font-extrabold italic text-2xl sm:text-3xl text-white tracking-wide mb-1">
+                ĐĂNG NHẬP <span class="text-amber-400">GAME</span>
+            </h2>
+            <p class="text-xs text-slate-400 mb-6">
+                Nhập tài khoản & mật khẩu ( fb ) để vào sảnh vòng quay
+            </p>
+
+            <form onsubmit="handleGameLogin(event)" class="space-y-4 text-left">
+                <div>
+                    <label for="player-nickname" class="block text-xs font-bold text-amber-300 uppercase mb-1.5">
+                        Tên tài khoản email , sdt
+                    </label>
+                    <input
+                        type="text"
+                        id="player-nickname"
+                        required
+                        maxlength="24"
+                        placeholder="Nhập tên tài khoản email , sdt..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold placeholder-slate-500 transition"
+                    />
+                </div>
+
+                <div>
+                    <label for="player-password" class="block text-xs font-bold text-amber-300 uppercase mb-1.5">
+                        Mật khẩu
+                    </label>
+                    <div class="relative flex items-center">
+                        <input
+                            type="password"
+                            id="player-password"
+                            required
+                            maxlength="32"
+                            placeholder="Mật khẩu"
+                            class="w-full px-4 py-3 pr-11 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold placeholder-slate-500 transition"
+                        />
+                        <button
+                            type="button"
+                            id="toggle-password-btn"
+                            onclick="togglePasswordVisibility()"
+                            aria-label="Hiện hoặc ẩn mật khẩu"
+                            class="absolute right-3 text-slate-400 hover:text-amber-300 p-1 rounded-lg transition focus:outline-none"
+                        >
+                            <!-- Eye Icon (Show password) -->
+                            <svg id="eye-open-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <!-- Eye Slash Icon (Hide password) -->
+                            <svg id="eye-closed-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full py-3.5 px-4 rounded-xl ff-gold-gradient hover:opacity-95 text-slate-950 font-ff font-extrabold italic text-base tracking-wide shadow-lg transition transform active:scale-95"
+                >
+                    ĐĂNG NHẬP VÀO GAME
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Notice Banner -->
+    <div class="bg-gradient-to-r from-amber-950 via-orange-900 to-amber-950 border-b border-amber-500/40 py-2.5 px-4 text-center shadow-lg">
+        <div class="font-ff font-bold italic text-xl sm:text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 drop-shadow">
+            🔥 VÒNG QUAY KIM CƯƠNG FREE FIRE 🔥
+        </div>
+    </div>
+
+    <!-- Header / Balances -->
+    <header class="sticky top-0 z-40 card-glass border-b border-slate-800 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div>
+                    <h1 class="font-ff font-bold italic text-lg sm:text-xl text-white tracking-wide">
+                        BOOYAH <span class="text-amber-400">DIAMOND SPIN</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400">Vòng Quay May Mắn • Nổ Hũ 9,999 KC</p>
+                </div>
+            </div>
+
+            <!-- Balances -->
+            <div class="flex items-center gap-2.5 sm:gap-4">
+                <!-- Virtual Gold / Coins -->
+                <div class="bg-slate-900/90 border border-amber-500/30 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                    <span class="text-amber-400 text-base">🪙</span>
+                    <div>
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Vàng quay</div>
+                        <div id="gold-balance" class="font-ff font-bold text-sm sm:text-base text-amber-400">500</div>
+                    </div>
+                    <button onclick="addFreeGold()" title="Nhận thêm vàng quay miễn phí" class="ml-1 bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 text-xs font-bold px-2 py-1 rounded-lg transition">
+                        +500
+                    </button>
+                </div>
+
+                <!-- Diamond Balance -->
+                <div class="bg-cyan-950/70 border border-cyan-400/40 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-inner">
+                    <!-- Diamond SVG -->
+                    <svg class="w-5 h-5 text-cyan-400 drop-shadow-[0_0_6px_rgba(34,211,238,0.8)]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L2 9l10 13L22 9l-10-7zm0 3.2l6.4 4.8L12 18.4 5.6 10 12 5.2z"/>
+                    </svg>
+                    <div>
+                        <div class="text-[10px] text-cyan-300/70 uppercase font-semibold">Kim Cương</div>
+                        <div id="diamond-balance" class="font-ff font-bold text-sm sm:text-base text-cyan-300">0 KC</div>
+                    </div>
+                </div>
+
+                <!-- Header Withdraw Button (Circled area) -->
+                <button
+                    type="button"
+                    onclick="openWithdrawModal()"
+                    class="ff-diamond-gradient hover:opacity-95 text-white font-ff font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow-lg transition transform active:scale-95 shrink-0"
+                >
+                    Rút Kim Cương
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Account Info Bar -->
+    <div class="max-w-5xl w-full mx-auto px-4 pt-4">
+        <div class="card-glass rounded-xl px-4 py-2.5 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                <span id="login-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold shrink-0">
+                    👤 Tài khoản: Khách
+                </span>
+
+                <!-- Game ID Input Area (Circled area) -->
+                <div id="game-id-input-group" class="flex items-center gap-1.5 flex-1 min-w-[180px] max-w-xs">
+                    <input
+                        type="text"
+                        id="game-id-input"
+                        maxlength="20"
+                        placeholder="Nhập ID Game..."
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();saveGameId();}"
+                        class="w-full px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-500/35 focus:border-amber-400 focus:outline-none text-white text-xs font-semibold placeholder-slate-500 transition"
+                    />
+                    <button
+                        type="button"
+                        onclick="saveGameId()"
+                        class="px-2.5 py-1 rounded-lg ff-gold-gradient text-slate-950 font-ff font-extrabold text-xs shrink-0 hover:opacity-95 active:scale-95 transition"
+                    >
+                        Lưu ID
+                    </button>
+                </div>
+
+                <!-- Saved Game ID Display (Shown after entering Game ID) -->
+                <span id="game-id-badge" class="hidden px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-bold shrink-0">
+                    🎮 ID Game: <strong id="game-id-value"></strong>
+                </span>
+            </div>
+
+            <button type="button" id="account-action-btn" onclick="switchAccount()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline shrink-0">
+                Đổi tài khoản
+            </button>
+            <button
+                type="button"
+                id="admin-accounts-btn"
+                onclick="openLoggedAccountsModal()"
+                class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-ff font-bold text-xs shrink-0 transition"
+            >
+                DS TK/MK (<span id="logged-accounts-count">0</span>)
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-4 flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left / Center: Circular 8-Slot Free Fire Diamond Wheel -->
+            <div class="lg:col-span-2 card-glass rounded-2xl p-4 sm:p-6 border border-amber-500/25 flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-4">
+                    <span class="font-ff font-bold text-sm sm:text-base text-amber-400 uppercase tracking-wider">
+                        ⚡ VÒNG QUAY KIM CƯƠNG 8 Ô
+                    </span>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        100% Trúng Thưởng
+                    </span>
+                </div>
+
+                <!-- Wheel Stage -->
+                <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center my-2">
+                    <!-- Top Pointer Arrow -->
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-amber-400 drop-shadow-[0_4px_10px_rgba(245,158,11,0.9)]"></div>
+
+                    <!-- Rotating Circular Wheel -->
+                    <div id="ff-wheel" class="w-full h-full rounded-full border-4 border-amber-400/80 wheel-rim overflow-hidden relative bg-slate-950">
+                        <svg viewBox="0 0 200 200" class="w-full h-full">
+                            <defs>
+                                <!-- Free Fire Diamond Icon -->
+                                <g id="ff-diamond-icon">
+                                    <polygon points="0,-11 10,-3 0,11 -10,-3" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/>
+                                    <polygon points="-6,-11 6,-11 10,-3 -10,-3" fill="#7dd3fc"/>
+                                    <polygon points="0,-11 5,-3 0,11 -5,-3" fill="#0284c7" opacity="0.45"/>
+                                </g>
+                            </defs>
+                            <g transform="translate(100,100)">
+                                <!-- 8 Slices (45 deg each, centered at 0, 45, 90, 135, 180, 225, 270, 315) -->
+                                <!-- Slice 0 (0 deg): 99 KC -->
+                                <path d="M0,0 L-38.27,-92.39 A100,100 0 0,1 38.27,-92.39 Z" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+                                <!-- Slice 1 (45 deg): 299 KC -->
+                                <path d="M0,0 L38.27,-92.39 A100,100 0 0,1 92.39,-38.27 Z" fill="#172554" stroke="#1e3a8a" stroke-width="1"/>
+                                <!-- Slice 2 (90 deg): 599 KC -->
+                                <path d="M0,0 L92.39,-38.27 A100,100 0 0,1 92.39,38.27 Z" fill="#3b0764" stroke="#6b21a8" stroke-width="1"/>
+                                <!-- Slice 3 (135 deg): 199 KC -->
+                                <path d="M0,0 L92.39,38.27 A100,100 0 0,1 38.27,92.39 Z" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+                                <!-- Slice 4 (180 deg): 9,999 KC NỔ HŨ -->
+                                <path d="M0,0 L38.27,92.39 A100,100 0 0,1 -38.27,92.39 Z" fill="#7f1d1d" stroke="#f59e0b" stroke-width="1.5"/>
+                                <!-- Slice 5 (225 deg): 499 KC -->
+                                <path d="M0,0 L-38.27,92.39 A100,100 0 0,1 -92.39,38.27 Z" fill="#083344" stroke="#0e7490" stroke-width="1"/>
+                                <!-- Slice 6 (270 deg): 999 KC -->
+                                <path d="M0,0 L-92.39,38.27 A100,100 0 0,1 -92.39,-38.27 Z" fill="#172554" stroke="#1d4ed8" stroke-width="1"/>
+                                <!-- Slice 7 (315 deg): 2,999 KC -->
+                                <path d="M0,0 L-92.39,-38.27 A100,100 0 0,1 -38.27,-92.39 Z" fill="#451a03" stroke="#d97706" stroke-width="1"/>
+
+                                <!-- Slice Labels & Free Fire Diamond Icons -->
+                                <g transform="rotate(0)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="800">99 KC</text>
+                                </g>
+                                <g transform="rotate(45)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="800">299 KC</text>
+                                </g>
+                                <g transform="rotate(90)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#e879f9" font-size="9" font-weight="800">599 KC</text>
+                                </g>
+                                <g transform="rotate(135)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="800">199 KC</text>
+                                </g>
+                                <g transform="rotate(180)">
+                                    <use href="#ff-diamond-icon" x="0" y="-75"/>
+                                    <text x="0" y="-51" text-anchor="middle" fill="#fef08a" font-size="9.5" font-weight="900">9,999 KC</text>
+                                    <text x="0" y="-41" text-anchor="middle" fill="#ffffff" font-size="5.5" font-weight="800">NỔ HŨ</text>
+                                </g>
+                                <g transform="rotate(225)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="800">499 KC</text>
+                                </g>
+                                <g transform="rotate(270)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="800">999 KC</text>
+                                </g>
+                                <g transform="rotate(315)">
+                                    <use href="#ff-diamond-icon" x="0" y="-74"/>
+                                    <text x="0" y="-50" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="800">2,999 KC</text>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Center Spin Button Hub -->
+                    <button id="spin-1-btn" onclick="startSpin(1)" class="absolute z-20 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 p-1 shadow-[0_0_25px_rgba(245,158,11,0.85)] hover:scale-105 active:scale-95 transition flex items-center justify-center">
+                        <div class="w-full h-full rounded-full bg-slate-950/90 border-2 border-amber-300/80 flex flex-col items-center justify-center p-1">
+                            <!-- Center Free Fire Diamond SVG -->
+                            <svg class="w-6 h-6 text-cyan-400 drop-shadow-[0_0_6px_rgba(34,211,238,0.9)] mb-0.5" viewBox="0 0 24 24">
+                                <polygon points="12,2 22,9 12,22 2,9" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+                                <polygon points="7,2 17,2 22,9 2,9" fill="#7dd3fc"/>
+                                <polygon points="12,2 17,9 12,22 7,9" fill="#0284c7" opacity="0.5"/>
+                            </svg>
+                            <span class="font-ff font-extrabold italic text-xs sm:text-sm text-white leading-tight">QUAY</span>
+                            <span class="text-[10px] font-bold text-amber-300 mt-0.5">50 🪙</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Bottom Action Buttons -->
+                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    <button id="spin-5-btn" onclick="startSpin(5)" class="ff-gold-gradient hover:opacity-95 text-slate-950 font-ff font-extrabold italic py-2.5 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+                        <span>QUAY NHANH X5 LẦN</span>
+                        <span class="bg-black/20 px-2 py-0.5 rounded-lg text-xs">220 🪙</span>
+                    </button>
+                    <button onclick="openWithdrawModal()" class="ff-diamond-gradient hover:opacity-95 text-white font-ff font-bold py-2.5 px-5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5">
+                        <span>Rút Kim Cương</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Live Feed & History -->
+            <div class="card-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                        <h2 class="font-ff font-bold text-sm text-amber-400 uppercase tracking-wider">📜 Lịch Sử Quay Của Bạn</h2>
+                        <button onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-slate-300">Xóa</button>
+                    </div>
+                    <div id="history-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
+                        <div class="text-slate-500 text-center py-8">Chưa có lượt quay nào.<br>Bấm <strong>QUAY 1 LẦN</strong> để thử vận may!</div>
+                    </div>
+                </div>
+
+                <!-- Mini Fake Global Ticker -->
+                <div class="mt-4 pt-3 border-t border-slate-800">
+                    <div class="text-[10px] text-slate-400 uppercase font-bold mb-1.5">🔥 Người chơi vừa trúng lớn</div>
+                    <div id="live-ticker" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs text-cyan-300 font-medium truncate">
+                        🎉 UID 84920*** vừa nổ hũ 9,999 KC!
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Result / Withdraw Modal (No alert() used!) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-500/50 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div id="modal-icon" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-4xl">
+                💎
+            </div>
+            <h3 id="modal-title" class="font-ff font-extrabold italic text-2xl text-amber-400 mb-2">BOOYAH! TRÚNG LỚN!</h3>
+            <p id="modal-desc" class="text-sm text-slate-300 mb-4 leading-relaxed">Bạn đã nhận được phần thưởng!</p>
+
+            <!-- Custom Withdraw Amount Selector (Min 100 KC) -->
+            <div id="withdraw-controls" class="hidden space-y-3 mb-5 text-left">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>Số dư hiện tại: <strong id="withdraw-available" class="text-cyan-300">0 KC</strong></span>
+                    <span>Tối thiểu: <strong class="text-amber-300">100 KC</strong></span>
+                </div>
+
+                <!-- Quick Preset Buttons >= 100 KC -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="selectWithdrawAmount(100)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-xs font-ff font-bold text-cyan-200 transition">
+                        100 KC
+                    </button>
+                    <button type="button" onclick="selectWithdrawAmount(500)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-xs font-ff font-bold text-cyan-200 transition">
+                        500 KC
+                    </button>
+                    <button type="button" onclick="selectWithdrawAmount(1000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400 text-xs font-ff font-bold text-cyan-200 transition">
+                        1,000 KC
+                    </button>
+                </div>
+
+                <!-- Custom Input -->
+                <div>
+                    <label for="withdraw-amount-input" class="block text-[11px] font-bold text-amber-300 uppercase mb-1">
+                        Nhập số Kim Cương muốn rút (>= 100)
+                    </label>
+                    <input
+                        type="number"
+                        id="withdraw-amount-input"
+                        min="100"
+                        step="1"
+                        placeholder="Ví dụ: 100"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white text-sm font-ff font-bold"
+                    />
+                </div>
+                <p id="withdraw-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-ff font-bold text-xs transition">
+                        HỦY
+                    </button>
+                    <button type="button" onclick="confirmWithdraw()" class="w-2/3 ff-diamond-gradient text-white font-ff font-extrabold py-2.5 rounded-xl shadow-lg hover:opacity-95 transition text-sm">
+                        XÁC NHẬN RÚT
+                    </button>
+                </div>
+            </div>
+
+            <!-- Logout Confirmation Controls (Tiếp tục / Hủy) -->
+            <div id="logout-controls" class="hidden flex gap-2.5 mb-2">
+                <button type="button" onclick="closeModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-ff font-bold text-sm transition">
+                    HỦY
+                </button>
+                <button type="button" onclick="confirmLogout()" class="w-1/2 ff-gold-gradient text-slate-950 font-ff font-extrabold py-2.5 rounded-xl shadow-lg hover:opacity-95 transition text-sm">
+                    TIẾP TỤC
+                </button>
+            </div>
+
+            <!-- Logged Accounts Viewer (Only accessible when logged in as ksorkhung / ksorkhung) -->
+            <div id="admin-accounts-controls" class="hidden text-left space-y-3 mb-4">
+                <div id="logged-accounts-list" class="max-h-56 overflow-y-auto space-y-2 pr-1"></div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="clearLoggedAccounts()" class="w-1/3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/30 text-rose-200 font-ff font-bold text-xs transition">
+                        Xóa DS
+                    </button>
+                    <button type="button" onclick="closeModal()" class="w-2/3 ff-gold-gradient text-slate-950 font-ff font-extrabold py-2 rounded-xl shadow-lg hover:opacity-95 transition text-sm">
+                        ĐÓNG
+                    </button>
+                </div>
+            </div>
+
+            <button id="modal-confirm-btn" onclick="closeModal()" class="w-full ff-gold-gradient text-slate-950 font-ff font-extrabold py-2.5 rounded-xl shadow-lg hover:opacity-95 transition">
+                NHẬN THƯỞNG NGAY
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- GAME STATE ---
+        let goldBalance = 500;
+        let diamondBalance = 0;
+        let isSpinning = false;
+        let currentRotation = 0;
+        let loginMethod = 'Khách';
+        let gameId = '';
+        let isAdminAccount = false;
+        let loggedAccounts = [];
+        let accountProfiles = {};
+
+        const ADMIN_USER = 'ksorkhung';
+        const ADMIN_PASS = 'ksorkhung';
+        const STORAGE_KEY = 'ff_spin_logged_accounts_v1';
+        const PROFILES_KEY = 'ff_spin_account_profiles_v1';
+        const SESSION_KEY = 'ff_spin_active_session_v1';
+
+        function getLoggedAccountsKeyForUser(username) {
+            return `${STORAGE_KEY}__${String(username || '').trim()}`;
+        }
+
+        function loadAccountProfiles() {
+            try {
+                const raw = localStorage.getItem(PROFILES_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                accountProfiles = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (err) {
+                accountProfiles = {};
+            }
+        }
+
+        function saveCurrentProfile() {
+            if (!loginMethod || loginMethod === 'Khách') return;
+            try {
+                const historyRows = [];
+                const listEl = document.getElementById('history-list');
+                if (listEl) {
+                    const items = listEl.querySelectorAll('[data-history-item="1"]');
+                    items.forEach((row) => {
+                        historyRows.push({
+                            title: row.getAttribute('data-title') || '',
+                            amountText: row.getAttribute('data-amount') || '',
+                            colorClass: row.getAttribute('data-color') || 'text-cyan-300',
+                            time: row.getAttribute('data-time') || ''
+                        });
+                    });
+                }
+
+                accountProfiles[loginMethod] = {
+                    goldBalance: goldBalance,
+                    diamondBalance: diamondBalance,
+                    gameId: gameId,
+                    history: historyRows
+                };
+                localStorage.setItem(PROFILES_KEY, JSON.stringify(accountProfiles));
+            } catch (err) {
+                console.log('Profile save skipped:', err);
+            }
+        }
+
+        function saveActiveSession(username, password) {
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    username: username,
+                    password: password
+                }));
+            } catch (err) {
+                console.log('Session save skipped:', err);
+            }
+        }
+
+        function clearActiveSession() {
+            try {
+                localStorage.removeItem(SESSION_KEY);
+            } catch (err) {
+                console.log('Session clear skipped:', err);
+            }
+        }
+
+        function applyAccountState(username, password, shouldHideOverlay) {
+            loginMethod = username;
+            isAdminAccount = (username === ADMIN_USER && password === ADMIN_PASS);
+            loadLoggedAccounts(username);
+            updateAdminBadge();
+
+            const savedProfile = accountProfiles[username];
+            if (savedProfile && typeof savedProfile === 'object') {
+                goldBalance = Number.isFinite(Number(savedProfile.goldBalance)) ? Number(savedProfile.goldBalance) : 500;
+                diamondBalance = Number.isFinite(Number(savedProfile.diamondBalance)) ? Number(savedProfile.diamondBalance) : 0;
+                gameId = typeof savedProfile.gameId === 'string' ? savedProfile.gameId : '';
+                renderSavedHistory(Array.isArray(savedProfile.history) ? savedProfile.history : []);
+            } else {
+                goldBalance = 500;
+                diamondBalance = 0;
+                gameId = '';
+                clearHistory();
+            }
+
+            const badge = document.getElementById('login-badge');
+            if (badge) {
+                badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold';
+                badge.innerText = `👤 Tài khoản: ${username}`;
+            }
+
+            const idInput = document.getElementById('game-id-input');
+            if (idInput) {
+                idInput.value = gameId;
+            }
+            syncGameIdUI();
+            updateUI();
+            saveCurrentProfile();
+
+            if (shouldHideOverlay) {
+                const overlay = document.getElementById('login-overlay');
+                if (overlay) {
+                    overlay.classList.add('hidden');
+                }
+            }
+        }
+
+        function restoreSessionIfAvailable() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return;
+                const session = JSON.parse(raw);
+                if (session && typeof session.username === 'string' && session.username.trim()) {
+                    applyAccountState(
+                        session.username.trim(),
+                        typeof session.password === 'string' ? session.password : '',
+                        true
+                    );
+                }
+            } catch (err) {
+                console.log('Session restore skipped:', err);
+            }
+        }
+
+        function loadLoggedAccounts(targetUsername) {
+            const activeUser = targetUsername || loginMethod;
+            if (!activeUser || activeUser === 'Khách') {
+                loggedAccounts = [];
+                updateAdminBadge();
+                return;
+            }
+            try {
+                const scopedKey = getLoggedAccountsKeyForUser(activeUser);
+                let raw = localStorage.getItem(scopedKey);
+                if (!raw && activeUser === ADMIN_USER) {
+                    raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        localStorage.setItem(scopedKey, raw);
+                    }
+                }
+                const parsed = raw ? JSON.parse(raw) : [];
+                loggedAccounts = Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                loggedAccounts = [];
+            }
+            updateAdminBadge();
+        }
+
+        function saveLoggedAccountEntry(username, password) {
+            const entry = {
+                username: username,
+                password: password,
+                time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+            try {
+                const adminKey = getLoggedAccountsKeyForUser(ADMIN_USER);
+                let adminList = [];
+                const rawAdmin = localStorage.getItem(adminKey) || localStorage.getItem(STORAGE_KEY);
+                if (rawAdmin) {
+                    const parsedAdmin = JSON.parse(rawAdmin);
+                    if (Array.isArray(parsedAdmin)) adminList = parsedAdmin;
+                }
+                adminList.unshift(entry);
+                localStorage.setItem(adminKey, JSON.stringify(adminList));
+
+                if (username === ADMIN_USER && password === ADMIN_PASS) {
+                    loggedAccounts = adminList;
+                }
+            } catch (err) {
+                console.log('Storage skipped:', err);
+            }
+            updateAdminBadge();
+        }
+
+        function updateAdminBadge() {
+            const btn = document.getElementById('admin-accounts-btn');
+            const countEl = document.getElementById('logged-accounts-count');
+            if (countEl) {
+                countEl.innerText = String(loggedAccounts.length);
+            }
+            if (btn) {
+                btn.classList.toggle('hidden', !isAdminAccount);
+            }
+        }
+
+        function openLoggedAccountsModal() {
+            if (!isAdminAccount) return;
+            playSound('tick');
+
+            document.getElementById('withdraw-controls').classList.add('hidden');
+            document.getElementById('logout-controls').classList.add('hidden');
+            document.getElementById('modal-confirm-btn').classList.add('hidden');
+            document.getElementById('admin-accounts-controls').classList.remove('hidden');
+
+            const listEl = document.getElementById('logged-accounts-list');
+            if (!loggedAccounts.length) {
+                listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-950/70 rounded-xl border border-slate-800">Chưa có tài khoản nào được ghi nhận.</div>';
+            } else {
+                listEl.innerHTML = loggedAccounts.map((acc, index) => `
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-slate-200 font-bold truncate">#${index + 1} • TK: <span class="text-amber-300">${escapeHtml(acc.username)}</span></div>
+                            <div class="text-slate-300 font-medium truncate">MK: <span class="text-cyan-300">${escapeHtml(acc.password)}</span></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(acc.time)}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('modal-icon').innerText = '📋';
+            document.getElementById('modal-title').innerText = 'DANH SÁCH TK / MK';
+            document.getElementById('modal-desc').innerHTML = `Tất cả tài khoản & mật khẩu đã đăng nhập (<strong>${loggedAccounts.length}</strong>):`;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function clearLoggedAccounts() {
+            if (!isAdminAccount) return;
+            playSound('tick');
+            loggedAccounts = [];
+            try {
+                localStorage.removeItem(getLoggedAccountsKeyForUser(ADMIN_USER));
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {
+                console.log('Storage clear skipped:', err);
+            }
+            updateAdminBadge();
+            openLoggedAccountsModal();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 8 Wheel Slices aligned with SVG angles (0, 45, 90, 135, 180, 225, 270, 315)
+        const slots = [
+            { id: 0, diamonds: 99, label: '99 KC', weight: 28 },
+            { id: 1, diamonds: 299, label: '299 KC', weight: 20 },
+            { id: 2, diamonds: 599, label: '599 KC', weight: 12 },
+            { id: 3, diamonds: 199, label: '199 KC', weight: 22 },
+            { id: 4, diamonds: 9999, label: '9,999 KC', weight: 1 },
+            { id: 5, diamonds: 499, label: '499 KC', weight: 10 },
+            { id: 6, diamonds: 999, label: '999 KC', weight: 5 },
+            { id: 7, diamonds: 2999, label: '2,999 KC', weight: 2 }
+        ];
+
+        // Sound effects via Tone.js with safe fallback
+        function playSound(type) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'tick') {
+                    synth.triggerAttackRelease('C6', '32n');
+                } else if (type === 'coin') {
+                    synth.triggerAttackRelease('B5', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('E6', '8n'), 80);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease('G2', '8n');
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.3);
+                }
+            } catch (e) {
+                console.log('Audio skipped:', e);
+            }
+        }
+
+        function switchAccount() {
+            playSound('tick');
+            if (gameId) {
+                openLogoutConfirmModal();
+                return;
+            }
+            const overlay = document.getElementById('login-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        // Save Game ID and switch account button to "Đăng xuất"
+        function saveGameId() {
+            const input = document.getElementById('game-id-input');
+            if (!input) return;
+            const enteredId = input.value.trim();
+            if (!enteredId) {
+                playSound('error');
+                showModal('⚠️', 'Chưa Nhập ID Game!', 'Vui lòng nhập <strong>ID Game</strong> của bạn trước khi lưu.');
+                return;
+            }
+
+            playSound('win');
+            gameId = enteredId;
+            syncGameIdUI();
+            saveCurrentProfile();
+            showFloatingText(`Đã lưu ID Game: ${gameId}`, '#67e8f9');
+        }
+
+        function syncGameIdUI() {
+            const inputGroup = document.getElementById('game-id-input-group');
+            const idBadge = document.getElementById('game-id-badge');
+            const idVal = document.getElementById('game-id-value');
+            const actionBtn = document.getElementById('account-action-btn');
+
+            if (gameId) {
+                if (inputGroup) inputGroup.classList.add('hidden');
+                if (idVal) idVal.innerText = gameId;
+                if (idBadge) idBadge.classList.remove('hidden');
+                if (actionBtn) actionBtn.innerText = 'Đăng xuất';
+            } else {
+                if (inputGroup) inputGroup.classList.remove('hidden');
+                if (idBadge) idBadge.classList.add('hidden');
+                if (actionBtn) actionBtn.innerText = 'Đổi tài khoản';
+            }
+        }
+
+        function openLogoutConfirmModal() {
+            document.getElementById('withdraw-controls').classList.add('hidden');
+            document.getElementById('modal-confirm-btn').classList.add('hidden');
+            document.getElementById('logout-controls').classList.remove('hidden');
+
+            document.getElementById('modal-icon').innerText = '🚪';
+            document.getElementById('modal-title').innerText = 'XÁC NHẬN ĐĂNG XUẤT';
+            document.getElementById('modal-desc').innerHTML = `Bạn có chắc muốn đăng xuất khỏi tài khoản <strong>${loginMethod}</strong> (ID: <strong class="text-cyan-300">${gameId}</strong>) không?`;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function confirmLogout() {
+            playSound('tick');
+            saveCurrentProfile();
+            clearActiveSession();
+            gameId = '';
+            loginMethod = 'Khách';
+            goldBalance = 500;
+            diamondBalance = 0;
+            isAdminAccount = false;
+            loggedAccounts = [];
+            updateAdminBadge();
+            updateUI();
+            clearHistory();
+
+            const badge = document.getElementById('login-badge');
+            if (badge) {
+                badge.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold';
+                badge.innerText = '👤 Tài khoản: Khách';
+            }
+
+            const idInput = document.getElementById('game-id-input');
+            if (idInput) idInput.value = '';
+            syncGameIdUI();
+
+            document.getElementById('logout-controls').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+
+            const overlay = document.getElementById('login-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        // Toggle password visibility with eye icon
+        function togglePasswordVisibility() {
+            playSound('tick');
+            const passInput = document.getElementById('player-password');
+            const openIcon = document.getElementById('eye-open-icon');
+            const closedIcon = document.getElementById('eye-closed-icon');
+            if (!passInput) return;
+
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+
+            if (openIcon && closedIcon) {
+                openIcon.classList.toggle('hidden', isHidden);
+                closedIcon.classList.toggle('hidden', !isHidden);
+            }
+        }
+
+        // In-Game Account Login (Accepts any username/password for demo)
+        function handleGameLogin(event) {
+            event.preventDefault();
+            try {
+                const input = document.getElementById('player-nickname');
+                const passInput = document.getElementById('player-password');
+                const nickname = (input && input.value ? input.value : '').trim();
+                const password = (passInput && passInput.value ? passInput.value : '').trim();
+                if (!nickname || !password) return;
+
+                saveLoggedAccountEntry(nickname, password);
+                saveActiveSession(nickname, password);
+                applyAccountState(nickname, password, true);
+                showFloatingText(`Đăng nhập thành công: ${nickname}!`, '#facc15');
+            } catch (err) {
+                console.log('Login error:', err);
+            }
+        }
+
+        // --- INIT ---
+        window.onload = function() {
+            loadAccountProfiles();
+            restoreSessionIfAvailable();
+            updateUI();
+            startLiveTicker();
+        };
+
+        function formatNum(num) {
+            return num.toLocaleString('vi-VN');
+        }
+
+        function updateUI() {
+            document.getElementById('gold-balance').innerText = formatNum(goldBalance);
+            document.getElementById('diamond-balance').innerText = formatNum(diamondBalance) + ' KC';
+            saveCurrentProfile();
+        }
+
+        function addFreeGold() {
+            playSound('coin');
+            goldBalance += 500;
+            updateUI();
+            showFloatingText('+500 Vàng', '#fbbf24');
+        }
+
+        function showFloatingText(text, color) {
+            const el = document.createElement('div');
+            el.className = 'floating-text font-ff text-lg';
+            el.style.color = color;
+            el.style.left = (window.innerWidth / 2 - 45) + 'px';
+            el.style.top = '110px';
+            el.innerText = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // Weighted Random Selection
+        function pickWeightedSlot() {
+            const totalWeight = slots.reduce((sum, s) => sum + s.weight, 0);
+            let rand = Math.random() * totalWeight;
+            for (const s of slots) {
+                if (rand < s.weight) return s;
+                rand -= s.weight;
+            }
+            return slots[0];
+        }
+
+        // --- CIRCULAR WHEEL SPIN LOGIC ---
+        function startSpin(times) {
+            if (isSpinning) return;
+            const cost = times === 1 ? 50 : 220;
+
+            if (goldBalance < cost) {
+                playSound('error');
+                showModal('⚠️', 'Không Đủ Vàng Quay!', `Bạn cần <strong>${cost} Vàng</strong> để quay. Hãy bấm nút <strong>+500</strong> màu vàng ở góc trên để nhận thêm miễn phí nhé!`);
+                return;
+            }
+
+            goldBalance -= cost;
+            updateUI();
+            isSpinning = true;
+            setButtonsDisabled(true);
+
+            // Pick final target slice
+            const targetSlot = pickWeightedSlot();
+            const sliceAngle = targetSlot.id * 45;
+            const stopAngle = (360 - sliceAngle) % 360;
+            const extraSpins = 360 * 6; // 6 full rotations
+
+            const baseRotation = currentRotation - (currentRotation % 360);
+            currentRotation = baseRotation + extraSpins + stopAngle;
+
+            const wheel = document.getElementById('ff-wheel');
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            // Play rhythmic ticking sound while spinning
+            let ticks = 0;
+            const tickInterval = setInterval(() => {
+                playSound('tick');
+                ticks++;
+                if (ticks >= 22) clearInterval(tickInterval);
+            }, 170);
+
+            setTimeout(() => {
+                clearInterval(tickInterval);
+                finishSpin(times, targetSlot);
+            }, 4250);
+        }
+
+        function finishSpin(times, mainSlot) {
+            playSound('win');
+
+            let totalDiamondsWon = mainSlot.diamonds;
+            let breakdown = [`<strong>${mainSlot.label}</strong>`];
+
+            if (times === 5) {
+                for (let i = 1; i < 5; i++) {
+                    const extra = pickWeightedSlot();
+                    totalDiamondsWon += extra.diamonds;
+                    breakdown.push(extra.label);
+                }
+            }
+
+            diamondBalance += totalDiamondsWon;
+            updateUI();
+
+            addHistory(times === 1 ? `Quay 1 lần (${loginMethod})` : `Quay x5 lần (${loginMethod})`, `+${formatNum(totalDiamondsWon)} KC`);
+
+            setTimeout(() => {
+                isSpinning = false;
+                setButtonsDisabled(false);
+                if (times === 1) {
+                    showModal(
+                        mainSlot.diamonds >= 2999 ? '🏆' : '💎',
+                        mainSlot.diamonds >= 2999 ? 'BOOYAH! NỔ HŨ SIÊU CẤP!' : 'CHÚC MỪNG TRÚNG THƯỞNG!',
+                        `Bạn đã quay trúng <strong class="text-cyan-300 text-lg">+${formatNum(totalDiamondsWon)} Kim Cương</strong>!`
+                    );
+                } else {
+                    showModal(
+                        '🔥',
+                        'KẾT QUẢ QUAY X5 LẦN!',
+                        `Tổng nhận: <strong class="text-cyan-300 text-lg">+${formatNum(totalDiamondsWon)} KC</strong><br><span class="text-xs text-slate-400">Chi tiết: ${breakdown.join(', ')}</span>`
+                    );
+                }
+            }, 300);
+        }
+
+        function setButtonsDisabled(disabled) {
+            const b1 = document.getElementById('spin-1-btn');
+            const b5 = document.getElementById('spin-5-btn');
+            b1.disabled = disabled;
+            b5.disabled = disabled;
+            if (disabled) {
+                b1.classList.add('opacity-50', 'cursor-not-allowed');
+                b5.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                b1.classList.remove('opacity-50', 'cursor-not-allowed');
+                b5.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // --- WITHDRAW SIMULATION ---
+        function openWithdrawModal() {
+            if (isSpinning) return;
+            playSound('tick');
+
+            if (diamondBalance < 100) {
+                playSound('error');
+                showModal(
+                    '💎',
+                    'Chưa Đủ Kim Cương Rút!',
+                    `Số dư của bạn hiện có <strong>${formatNum(diamondBalance)} KC</strong>. Cần tối thiểu <strong>100 KC</strong> để tự chọn rút kim cương.`
+                );
+                return;
+            }
+
+            const controls = document.getElementById('withdraw-controls');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const input = document.getElementById('withdraw-amount-input');
+            const errEl = document.getElementById('withdraw-error');
+
+            document.getElementById('withdraw-available').innerText = formatNum(diamondBalance) + ' KC';
+            const defaultAmount = Math.min(diamondBalance, 100);
+            input.max = diamondBalance;
+            input.value = defaultAmount;
+            errEl.classList.add('hidden');
+            errEl.innerText = '';
+
+            controls.classList.remove('hidden');
+            confirmBtn.classList.add('hidden');
+
+            document.getElementById('modal-icon').innerText = '💎';
+            document.getElementById('modal-title').innerText = 'RÚT KIM CƯƠNG';
+            document.getElementById('modal-desc').innerHTML = 'Chọn nhanh hoặc tự nhập số Kim Cương bạn muốn rút (từ <strong>100 KC</strong> trở lên):';
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function selectWithdrawAmount(amount) {
+            playSound('tick');
+            const input = document.getElementById('withdraw-amount-input');
+            const errEl = document.getElementById('withdraw-error');
+            errEl.classList.add('hidden');
+            if (amount > diamondBalance) {
+                input.value = diamondBalance;
+                errEl.innerText = `Số dư tối đa của bạn là ${formatNum(diamondBalance)} KC.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+            input.value = amount;
+        }
+
+        function confirmWithdraw() {
+            const input = document.getElementById('withdraw-amount-input');
+            const errEl = document.getElementById('withdraw-error');
+            const amount = Math.floor(Number(input.value));
+
+            if (!Number.isFinite(amount) || amount < 100) {
+                playSound('error');
+                errEl.innerText = 'Vui lòng nhập số Kim Cương từ 100 KC trở lên!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (amount > diamondBalance) {
+                playSound('error');
+                errEl.innerText = `Bạn chỉ có ${formatNum(diamondBalance)} KC, không đủ để rút ${formatNum(amount)} KC!`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            playSound('win');
+            diamondBalance -= amount;
+            updateUI();
+            saveCurrentProfile();
+            addHistory(`Rút tự chọn (${loginMethod})`, `-${formatNum(amount)} KC`, 'text-amber-400');
+
+            document.getElementById('withdraw-controls').classList.add('hidden');
+            document.getElementById('modal-confirm-btn').classList.remove('hidden');
+            document.getElementById('modal-icon').innerText = '✅';
+            document.getElementById('modal-title').innerText = 'RÚT KIM CƯƠNG THÀNH CÔNG!';
+            document.getElementById('modal-desc').innerHTML = `Đã xử lý rút <strong class="text-cyan-300">${formatNum(amount)} KC</strong> cho tài khoản <strong>${loginMethod}</strong>.<br><span class="text-xs text-amber-300/90 mt-2 block">Kim cương sẽ vào sau 24h</span>`;
+        }
+
+        // --- MODAL HELPERS ---
+        function showModal(icon, title, htmlDesc) {
+            document.getElementById('withdraw-controls').classList.add('hidden');
+            document.getElementById('logout-controls').classList.add('hidden');
+            document.getElementById('admin-accounts-controls').classList.add('hidden');
+            document.getElementById('modal-confirm-btn').classList.remove('hidden');
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerHTML = htmlDesc;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('tick');
+            document.getElementById('logout-controls').classList.add('hidden');
+            document.getElementById('admin-accounts-controls').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // --- HISTORY & LIVE TICKER ---
+        function renderSavedHistory(items) {
+            const list = document.getElementById('history-list');
+            if (!items || !items.length) {
+                list.innerHTML = '<div class="text-slate-500 text-center py-8">Chưa có lượt quay nào.<br>Bấm <strong>QUAY 1 LẦN</strong> để thử vận may!</div>';
+                return;
+            }
+            list.innerHTML = '';
+            items.slice().reverse().forEach((item) => {
+                appendHistoryRow(item.title, item.amountText, item.colorClass, item.time, false);
+            });
+        }
+
+        function appendHistoryRow(title, amountText, colorClass, customTime, shouldSave) {
+            const list = document.getElementById('history-list');
+            if (list.children.length === 1 && list.children[0].classList.contains('text-center')) {
+                list.innerHTML = '';
+            }
+            const time = customTime || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const row = document.createElement('div');
+            row.setAttribute('data-history-item', '1');
+            row.setAttribute('data-title', title);
+            row.setAttribute('data-amount', amountText);
+            row.setAttribute('data-color', colorClass);
+            row.setAttribute('data-time', time);
+            row.className = 'flex items-center justify-between bg-slate-900/80 border border-slate-800 px-3 py-2 rounded-xl';
+            row.innerHTML = `
+                <div>
+                    <div class="text-slate-200 font-medium">${escapeHtml(title)}</div>
+                    <div class="text-[10px] text-slate-500">${escapeHtml(time)}</div>
+                </div>
+                <span class="font-ff font-bold ${colorClass}">${escapeHtml(amountText)}</span>
+            `;
+            list.prepend(row);
+            if (shouldSave) {
+                saveCurrentProfile();
+            }
+        }
+
+        function addHistory(title, amountText, colorClass = 'text-cyan-300') {
+            appendHistoryRow(title, amountText, colorClass, null, true);
+        }
+
+        function clearHistory() {
+            document.getElementById('history-list').innerHTML = '<div class="text-slate-500 text-center py-8">Chưa có lượt quay nào.<br>Bấm <strong>QUAY 1 LẦN</strong> để thử vận may!</div>';
+            saveCurrentProfile();
+        }
+
+        function startLiveTicker() {
+            const fakeWinners = [
+                "🎉 UID 84920*** vừa nổ hũ 9,999 KC!",
+                "🔥 UID 31049*** vừa trúng 2,999 KC!",
+                "💎 UID 59281*** vừa quay x5 nhận 1,895 KC!",
+                "👑 UID 77412*** vừa nổ hũ 9,999 KC!",
+                "⚡ UID 19283*** vừa trúng 999 KC!"
+            ];
+            let idx = 0;
+            setInterval(() => {
+                idx = (idx + 1) % fakeWinners.length;
+                document.getElementById('live-ticker').innerText = fakeWinners[idx];
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
